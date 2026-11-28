@@ -1,0 +1,41 @@
+name: Verifica arquivos de entrega
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-entregaveis:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
+
+      - name: Conferir arquivos listados
+        shell: bash
+        run: |
+          missing=0
+          while IFS= read -r path || [[ -n "$path" ]]; do
+            [[ -z "$path" ]] && continue
+            if [[ "$path" = /* || "$path" =~ (^|/)\.\.(/|$) ]]; then
+              echo "::error file=sabado-letivo/.entregaveis::Caminho invalido: $path"
+              missing=1
+            elif [[ ! -f "sabado-letivo/$path" ]]; then
+              echo "::error file=sabado-letivo/.entregaveis::Arquivo ausente: $path"
+              missing=1
+            fi
+          done < sabado-letivo/.entregaveis
+
+          if [[ "$missing" -ne 0 ]]; then
+            exit 1
+          fi
+
+          echo "Todos os arquivos listados em .entregaveis existem."

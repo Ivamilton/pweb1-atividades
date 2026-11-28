@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Academia\PlanoTrimestral;
+use App\Http\Controllers\PlanoController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/sobre', function () {
@@ -37,3 +38,5 @@ Route::get('/', function () {
         'tema'    => 'Tema 07 - planos mensal, trimestral e anual',
     ]);
 })->name('inicio');
+
+Route::get('/planos', [PlanoController::class, 'index'])->name('planos.index');

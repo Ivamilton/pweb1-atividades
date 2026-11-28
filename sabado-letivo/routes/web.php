@@ -30,3 +30,10 @@ Route::get('/manutencao', function () {
 Route::get('/inicio', function () {
     return redirect()->route('inicio');
 })->name('inicio.redirect');
+
+Route::get('/', function () {
+    return view('inicio', [
+        'sistema' => 'Academia Boa Forma',
+        'tema'    => 'Tema 07 - planos mensal, trimestral e anual',
+    ]);
+})->name('inicio');

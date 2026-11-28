@@ -8,6 +8,7 @@ use App\Domain\Academia\Plano;
 use App\Domain\Academia\PlanoAnual;
 use App\Domain\Academia\PlanoMensal;
 use App\Domain\Academia\PlanoTrimestral;
+use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
 
 class PlanoController extends Controller
@@ -47,5 +48,15 @@ class PlanoController extends Controller
             'plano'  => $planos[$indice],
             'indice' => $indice,
         ]);
+    }
+
+    public function json(): JsonResponse
+    {
+        $dados = array_map(
+            fn (Plano $plano) => $plano->paraArray(),
+            $this->itens()
+        );
+
+        return response()->json(array_values($dados));
     }
 }

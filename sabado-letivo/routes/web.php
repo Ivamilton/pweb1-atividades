@@ -41,6 +41,8 @@ Route::get('/', function () {
 
 Route::get('/planos', [PlanoController::class, 'index'])->name('planos.index');
 
+Route::get('/planos/json', [PlanoController::class, 'json'])->name('planos.json');
+
 Route::get('/planos/{indice}', [PlanoController::class, 'show'])
     ->whereNumber('indice')
     ->name('planos.show');

@@ -40,3 +40,11 @@ Route::get('/', function () {
 })->name('inicio');
 
 Route::get('/planos', [PlanoController::class, 'index'])->name('planos.index');
+
+Route::get('/planos/{indice}', [PlanoController::class, 'show'])
+    ->whereNumber('indice')
+    ->name('planos.show');
+
+Route::fallback(function () {
+    return response()->view('nao-encontrada', [], 404);
+});

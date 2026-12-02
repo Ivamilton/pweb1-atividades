@@ -11,24 +11,31 @@
             <thead>
                 <tr>
                     <th>Plano</th>
-                    <th>Valor mensal</th>
-                    <th>Oferta</th>
+                    <th>Tipo</th>
+                    <th>Preço mensal</th>
+                    <th>Valor total</th>
+                    <th>Duração</th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($produtos as $produto)
                     <tr>
-                        <td>{{ $produto['nome'] }}</td>
-                        <td>R$ {{ number_format($produto['preco'], 2, ',', '.') }}</td>
+                        <td>{{ $produto->getNome() }}</td>
+                        <td>{{ $produto->getTipo() }}</td>
+                        <td>R$ {{ number_format($produto->getPrecoBase(), 2, ',', '.') }}</td>
+                        <td>R$ {{ number_format($produto->calcularValorTotal(), 2, ',', '.') }}</td>
+                        <td>{{ $produto->getDuracaoMeses() }} meses</td>
                         <td>
-                            @if ($produto['preco'] > 30)
+                            @if ($produto->getPrecoBase() > 30)
                                 <span class="etiqueta">Destaque</span>
                             @endif
+                            <a href="{{ route('produtos.show', $loop->index + 1) }}">Detalhes</a>
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="3">Nenhum plano cadastrado.</td>
+                        <td colspan="6">Nenhum plano cadastrado.</td>
                     </tr>
                 @endforelse
             </tbody>

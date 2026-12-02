@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\PaginaController;
+use App\Http\Controllers\ProdutoController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PaginaController::class, 'inicio'])->name('inicio');
@@ -9,19 +10,10 @@ Route::get('/quem-somos', [PaginaController::class, 'sobre'])->name('sobre');
 
 Route::get('/contato', [PaginaController::class, 'contato'])->name('contato');
 
-Route::get('/produtos', function () {
-    $produtos = [
-        ['nome' => 'Plano Mensal Energia', 'preco' => 49.90],
-        ['nome' => 'Plano Trimestral Energia', 'preco' => 44.90],
-        ['nome' => 'Plano Anual Energia', 'preco' => 39.90],
-    ];
-
-    return view('produtos.index', ['produtos' => $produtos]);
-})->name('produtos.index');
-
-Route::get('/produtos/{id}', function (int $id) {
-    return "Detalhes do plano de treino número {$id}";
-})->whereNumber('id');
+Route::get('/produtos', [ProdutoController::class, 'index'])->name('produtos.index');
+Route::get('/produtos/{id}', [ProdutoController::class, 'show'])
+    ->whereNumber('id')
+    ->name('produtos.show');
 
 Route::get('/saudacao/{nome?}', function (string $nome = 'visitante') {
     return "Olá, {$nome}!";

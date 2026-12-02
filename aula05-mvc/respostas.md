@@ -248,6 +248,44 @@ Após conferir o erro, restaurei o método para `sobre`; as três páginas respo
 - Na coluna `Action`, as closures agora aparecem como ações do `PaginaController`.
 - O namespace é `App\Http\Controllers`. O mapeamento PSR-4 `App\\` para `app/` no `composer.json` faz esse namespace corresponder à pasta `app/Http/Controllers`.
 - Quando a rota aponta para um método inexistente, o Laravel responde 500 Internal Server Error porque não consegue chamar a ação. Corrigi o nome para `sobre()`.text
+
+## Atividade 08
+
+Usei a hierarquia real do projeto FitBoa Viagem: `Plano`, `PlanoMensal`, `PlanoTrimestral` e `PlanoAnual`, além das classes de `Aluno`, `Treino` e `Academia`, em `app/Domain` e no namespace `App\Domain`. O `ProdutoController` monta quatro planos, lista objetos e mostra os detalhes pelo identificador numérico.
+
+### Saídas do terminal
+
+```text
+php artisan route:list --name=produtos
+GET|HEAD  produtos      produtos.index  ProdutoController@index
+GET|HEAD  produtos/{id} produtos.show    ProdutoController@show
+Showing [2] routes
+
+curl.exe -i http://127.0.0.1:8000/produtos
+HTTP/1.1 200 OK
+Musculação mensal | Mensal | R$ 89,90 | R$ 89,90
+Força trimestral | Trimestral | R$ 99,90 | R$ 269,73
+Energia anual | Anual | R$ 119,90 | R$ 1.151,04
+Funcional mensal | Mensal | R$ 69,90 | R$ 69,90
+
+curl.exe -i http://127.0.0.1:8000/produtos/1
+HTTP/1.1 200 OK
+Musculação mensal
+
+curl.exe -i http://127.0.0.1:8000/produtos/99
+HTTP/1.1 404 Not Found
+Not Found
+```
+
+### Prints
+
+Capturas reais: `prints/atividade08-listagem.png`, `prints/atividade08-detalhe.png`, `prints/atividade08-nao-encontrado.png`.
+
+### Perguntas
+
+- `calcularValorTotal()` é polimórfico: cada classe filha implementa o método com seu próprio cálculo de mensalidade, desconto e duração.
+- `abort(404)` encerra a ação como recurso inexistente; o curl recebeu 404 em `/produtos/99`.
+- O navegador solicita a URL; o roteador encontra `produtos.show`, chama `ProdutoController::show($id)`, o controller encontra o objeto e entrega `produtos.show`; Blade renderiza o HTML da resposta.text
 curl.exe -i http://127.0.0.1:8000/quem-somos
 HTTP/1.1 200 OK
 ... (cookie de sessão omitido)

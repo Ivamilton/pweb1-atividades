@@ -89,3 +89,31 @@ Olá, Ana!
 
 - `/produtos/abc` não combina com a restrição `whereNumber('id')`, então o Laravel não encontra uma rota correspondente e responde 404.
 - O `?` torna `{nome}` opcional. O padrão `= 'visitante'` fornece o valor quando o segmento não veio; sem esse padrão, o parâmetro não teria valor para a função e a requisição causaria erro.
+
+## Atividade 03
+
+Nomeei a rota de apresentação como `sobre`, alterei sua URL para `/quem-somos`, usei o nome na página de contato e adicionei o redirecionamento `/inicio` e a rota fallback.
+
+### Saídas do terminal
+
+```text
+curl.exe -i http://127.0.0.1:8000/inicio
+HTTP/1.1 302 Found
+Location: /
+
+curl.exe -i http://127.0.0.1:8000/qualquer-coisa
+HTTP/1.1 404 Not Found
+Essa página não existe na Academia Energia.
+
+curl.exe -sS http://127.0.0.1:8000/contato
+href="http://127.0.0.1:8000/quem-somos"
+```
+
+### Prints
+
+> Salvar capturas reais de `/inicio`, da página 404 e do link funcionando em `prints/`.
+
+### Perguntas
+
+- `/inicio` responde 302 (redirecionamento temporário); o cabeçalho `Location: /` informa o destino. É o mesmo mecanismo de redirecionamento HTTP estudado ao observar status e cabeçalhos.
+- O link chama `route('sobre')`, então o Laravel resolve a URL atual pelo nome da rota. Alterar o caminho não exige alterar todos os links.

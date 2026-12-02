@@ -6,6 +6,8 @@ use App\Domain\PlanoAnual;
 use App\Domain\PlanoMensal;
 use App\Domain\PlanoTrimestral;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class ProdutoController extends Controller
 {
@@ -27,6 +29,31 @@ class ProdutoController extends Controller
     public function index(): View
     {
         return view('produtos.index', ['produtos' => $this->produtos()]);
+    }
+
+    public function create(): View
+    {
+        return view('produtos.create');
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $dados = $request->validate([
+            'nome' => 'required|min:3',
+            'preco' => 'required|numeric|min:0.01',
+            'tipo' => 'required|in:mensal,trimestral,anual',
+        ]);
+
+        $produto = match ($dados['tipo']) {
+            'trimestral' => new PlanoTrimestral($dados['nome'], (float) $dados['preco']),
+            'anual' => new PlanoAnual($dados['nome'], (float) $dados['preco']),
+            default => new PlanoMensal($dados['nome'], (float) $dados['preco']),
+        };
+
+        $request->session()->push('cadastrados', $produto);
+
+        return redirect()->route('produtos.index')
+            ->with('sucesso', 'Plano cadastrado com sucesso!');
     }
 
     public function show(int $id): View

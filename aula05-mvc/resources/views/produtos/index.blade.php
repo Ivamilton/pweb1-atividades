@@ -5,6 +5,7 @@
 @section('conteudo')
     <h1>Planos de treino</h1>
     <p>Escolha a duração que combina com seus objetivos.</p>
+    <p><a class="botao" href="{{ route('produtos.create') }}">Cadastrar plano</a></p>
 
     <div class="tabela-responsiva">
         <table>

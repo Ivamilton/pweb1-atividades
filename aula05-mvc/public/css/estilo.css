@@ -129,6 +129,26 @@ th {
     font-weight: 700;
 }
 
+.formulario {
+    display: grid;
+    max-width: 520px;
+    gap: 0.65rem;
+}
+
+.formulario input,
+.formulario select {
+    width: 100%;
+    padding: 0.7rem;
+    border: 1px solid #aebdb1;
+    border-radius: 0.4rem;
+    font: inherit;
+}
+
+.erro {
+    margin: 0 0 0.5rem;
+    color: #a42525;
+}
+
 @media (max-width: 600px) {
     .topo {
         align-items: flex-start;

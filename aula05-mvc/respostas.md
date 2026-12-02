@@ -286,6 +286,44 @@ Capturas reais: `prints/atividade08-listagem.png`, `prints/atividade08-detalhe.p
 - `calcularValorTotal()` é polimórfico: cada classe filha implementa o método com seu próprio cálculo de mensalidade, desconto e duração.
 - `abort(404)` encerra a ação como recurso inexistente; o curl recebeu 404 em `/produtos/99`.
 - O navegador solicita a URL; o roteador encontra `produtos.show`, chama `ProdutoController::show($id)`, o controller encontra o objeto e entrega `produtos.show`; Blade renderiza o HTML da resposta.text
+
+## Atividade 09
+
+Adicionei o formulário para criar planos mensal, trimestral ou anual. `ProdutoController::store()` valida os campos, cria o objeto da classe selecionada, guarda-o na sessão e redireciona à listagem com mensagem de sucesso.
+
+### Saídas do terminal e navegador
+
+```text
+POST com nome e preço vazios:
+302 Found (retorno para /produtos/create)
+The nome field is required.
+The preco field is required.
+
+POST com preco=abc:
+302 Found (retorno para /produtos/create)
+The preco field must be a number.
+
+POST correto (Plano Trimestral Web, R$ 80,00):
+302 Found (redirecionado para /produtos)
+Plano cadastrado com sucesso!
+Plano Trimestral Web | Trimestral | R$ 80,00 | R$ 216,00
+
+POST sem @csrf:
+HTTP/1.1 419 unknown status
+Page Expired
+```
+
+Após o teste sem token, restaurei `@csrf` no formulário. Os cookies de sessão foram omitidos.
+
+### Prints
+
+Capturas reais: `prints/atividade09-formulario.png`, `prints/atividade09-vazio.png`, `prints/atividade09-preco-invalido.png`, `prints/atividade09-sucesso.png`, `prints/atividade09-sem-csrf.png`.
+
+### Perguntas
+
+- Quando a validação falha, Laravel redireciona de volta com erros e entradas anteriores na sessão; `old()` recupera os valores para preencher o formulário novamente.
+- O redirecionamento após o POST evita que atualizar a página envie o mesmo cadastro outra vez (padrão POST/Redirect/GET).
+- Os cadastros ficam ligados à sessão, não são um armazenamento permanente. Quando a sessão expirar ou for encerrada, os dados podem desaparecer; a persistência em banco de dados resolveria isso.text
 curl.exe -i http://127.0.0.1:8000/quem-somos
 HTTP/1.1 200 OK
 ... (cookie de sessão omitido)

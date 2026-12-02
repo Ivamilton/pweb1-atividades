@@ -30,4 +30,33 @@ class ProdutosTest extends TestCase
     {
         $this->get(route('produtos.show', 99))->assertNotFound();
     }
+
+    public function test_invalid_plan_data_returns_validation_errors(): void
+    {
+        $this->from(route('produtos.create'))
+            ->post(route('produtos.store'), [
+                'nome' => '',
+                'preco' => 'abc',
+                'tipo' => 'mensal',
+            ])
+            ->assertRedirect(route('produtos.create'))
+            ->assertSessionHasErrors(['nome', 'preco']);
+    }
+
+    public function test_valid_plan_is_stored_in_the_session_and_shown(): void
+    {
+        $this->post(route('produtos.store'), [
+            'nome' => 'Plano Experimental',
+            'preco' => '75.50',
+            'tipo' => 'trimestral',
+        ])
+            ->assertRedirect(route('produtos.index'))
+            ->assertSessionHas('sucesso', 'Plano cadastrado com sucesso!');
+
+        $this->get(route('produtos.index'))
+            ->assertOk()
+            ->assertSee('Plano Experimental')
+            ->assertSee('R$ 203,85')
+            ->assertSee('Plano cadastrado com sucesso!');
+    }
 }

@@ -223,6 +223,31 @@ Capturas reais: `prints/atividade06-planos.png`, `prints/atividade06-vazio.png`,
 
 - `{{ }}` escapa o conteúdo com `htmlspecialchars`, evitando que texto do usuário seja interpretado como HTML ou JavaScript. `{!! !!}` imprime HTML sem escape.
 - `@forelse` itera e já oferece o bloco `@empty` para a lista vazia, mantendo o tratamento de vazio junto à própria listagem.text
+
+## Atividade 07
+
+Criei `PaginaController` e movi para seus métodos `inicio()`, `sobre()` e `contato()` o retorno das três views. As rotas mantêm seus nomes.
+
+### Saídas do terminal
+
+```text
+php artisan route:list
+GET|HEAD  /          inicio  PaginaController@inicio
+GET|HEAD  contato    contato PaginaController@contato
+GET|HEAD  quem-somos sobre   PaginaController@sobre
+Showing [13] routes
+
+Teste temporário com o método 'sobr' na rota sobre:
+HTTP/1.1 500 Internal Server Error
+```
+
+Após conferir o erro, restaurei o método para `sobre`; as três páginas responderam novamente com status 200.
+
+### Perguntas
+
+- Na coluna `Action`, as closures agora aparecem como ações do `PaginaController`.
+- O namespace é `App\Http\Controllers`. O mapeamento PSR-4 `App\\` para `app/` no `composer.json` faz esse namespace corresponder à pasta `app/Http/Controllers`.
+- Quando a rota aponta para um método inexistente, o Laravel responde 500 Internal Server Error porque não consegue chamar a ação. Corrigi o nome para `sobre()`.text
 curl.exe -i http://127.0.0.1:8000/quem-somos
 HTTP/1.1 200 OK
 ... (cookie de sessão omitido)

@@ -187,6 +187,42 @@ Capturas reais: `prints/atividade05-inicio.png`, `prints/atividade05-sobre.png`,
 - Testei sem `@endsection`: o Laravel respondeu 200, mas o conteúdo da página apareceu antes do `<!DOCTYPE html>` do layout (e, portanto, fora do `<main>`). Recoloquei `@endsection`; com ele, o conteúdo é renderizado dentro da página compartilhada.
 
 ```text
+
+## Atividade 06
+
+Adicionei ao menu a listagem nomeada `produtos.index`. A view recebe três opções de planos, mostra os dados em uma tabela com `@forelse` e marca como destaque os preços acima de R$ 30,00.
+
+### Saídas do terminal
+
+```text
+curl.exe -i http://127.0.0.1:8000/produtos
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+
+Plano Mensal Energia | R$ 49,90 | Destaque
+Plano Trimestral Energia | R$ 44,90 | Destaque
+Plano Anual Energia | R$ 39,90 | Destaque
+
+Teste temporário com $produtos = []:
+Nenhum plano cadastrado.
+
+Teste temporário com o nome <script>alert('invadido')</script> usando {{ }}:
+&lt;script&gt;alert(&#039;invadido&#039;)&lt;/script&gt;
+
+Teste temporário da mesma saída usando {!! !!}:
+<script>alert('invadido')</script>
+```
+
+Após o teste, restaurei a lista e mantive a saída escapada com `{{ }}`. A versão `{!! !!}` inseriu a marcação de script sem escapar; não deve ser usada com conteúdo fornecido por usuários.
+
+### Prints
+
+Capturas reais: `prints/atividade06-planos.png`, `prints/atividade06-vazio.png`, `prints/atividade06-xss-escapado.png`.
+
+### Perguntas
+
+- `{{ }}` escapa o conteúdo com `htmlspecialchars`, evitando que texto do usuário seja interpretado como HTML ou JavaScript. `{!! !!}` imprime HTML sem escape.
+- `@forelse` itera e já oferece o bloco `@empty` para a lista vazia, mantendo o tratamento de vazio junto à própria listagem.text
 curl.exe -i http://127.0.0.1:8000/quem-somos
 HTTP/1.1 200 OK
 ... (cookie de sessão omitido)

@@ -14,6 +14,16 @@ Route::get('/contato', function () {
     return view('contato');
 })->name('contato');
 
+Route::get('/produtos', function () {
+    $produtos = [
+        ['nome' => 'Plano Mensal Energia', 'preco' => 49.90],
+        ['nome' => 'Plano Trimestral Energia', 'preco' => 44.90],
+        ['nome' => 'Plano Anual Energia', 'preco' => 39.90],
+    ];
+
+    return view('produtos.index', ['produtos' => $produtos]);
+})->name('produtos.index');
+
 Route::get('/produtos/{id}', function (int $id) {
     return "Detalhes do plano de treino número {$id}";
 })->whereNumber('id');

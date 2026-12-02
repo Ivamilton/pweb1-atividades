@@ -1,6 +1,7 @@
-# Respostas - Aula 05 MVC: Academia Energia
+# Respostas - Aula 05 MVC: FitBoa Viagem
 
 > Respostas e resultados observados na implementação local. Valores de cookies de sessão foram ocultados.
+> A interface final e as capturas foram alinhadas ao projeto FitBoa Viagem enviado pelo usuário. As saídas de terminal registram os estados intermediários dos commits de cada atividade.
 
 ## Atividade 01
 
@@ -136,7 +137,7 @@ Content-Type: text/html; charset=utf-8
 <title>Page Expired</title>
 ```
 
-O acesso GET pelo navegador mostrou a mesma resposta 405. No POST sem token CSRF, o Laravel exibiu “Page Expired”. Os cookies de sessão foram omitidos das transcrições.
+O acesso GET pelo navegador mostrou a mesma resposta 405. No POST sem token CSRF, o Laravel respondeu 419; a interface final apresenta uma página de sessão expirada com a identidade visual FitBoa Viagem. Os cookies de sessão foram omitidos das transcrições.
 
 | Situação | Status | O que significa |
 |---|---:|---|

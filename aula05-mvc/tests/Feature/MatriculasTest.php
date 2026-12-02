@@ -10,7 +10,7 @@ class MatriculasTest extends TestCase
     {
         $this->get(route('matriculas.index'))
             ->assertOk()
-            ->assertSee('Nenhuma matrícula cadastrada.');
+            ->assertSee('Nenhum Aluno na Base');
     }
 
     public function test_student_can_be_created_and_viewed(): void
@@ -78,7 +78,7 @@ class MatriculasTest extends TestCase
             ->assertRedirect(route('matriculas.index'));
 
         $this->get(route('matriculas.index'))
-            ->assertSee('Nenhuma matrícula cadastrada.');
+            ->assertSee('Nenhum Aluno na Base');
     }
 
     public function test_unknown_student_returns_not_found(): void

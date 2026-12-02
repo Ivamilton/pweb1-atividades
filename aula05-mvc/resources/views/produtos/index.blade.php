@@ -3,40 +3,62 @@
 @section('titulo', 'Planos')
 
 @section('conteudo')
-    <h1>Planos de treino</h1>
-    <p>Escolha a duração que combina com seus objetivos.</p>
-    <p><a class="botao" href="{{ route('produtos.create') }}">Cadastrar plano</a></p>
+    <div class="page-header">
+        <div>
+            <h2>Tabela Comparativa de Planos</h2>
+            <p class="page-subtitle">Demonstração de polimorfismo: cada modalidade calcula seu valor e desconto.</p>
+        </div>
+        <a href="{{ route('produtos.create') }}" class="btn btn-primary">Cadastrar Plano</a>
+    </div>
 
-    <div class="tabela-responsiva">
+    <div class="table-container">
         <table>
             <thead>
                 <tr>
-                    <th>Plano</th>
-                    <th>Tipo</th>
-                    <th>Preço mensal</th>
-                    <th>Valor total</th>
-                    <th>Duração</th>
-                    <th></th>
+                    <th>Modalidade</th>
+                    <th>Denominação</th>
+                    <th>Vigência</th>
+                    <th>Benefício</th>
+                    <th>Valor Total</th>
+                    <th>Custo Efetivo / Mês</th>
+                    <th>Ação</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($produtos as $produto)
                     <tr>
-                        <td>{{ $produto->getNome() }}</td>
-                        <td>{{ $produto->getTipo() }}</td>
-                        <td>R$ {{ number_format($produto->getPrecoBase(), 2, ',', '.') }}</td>
-                        <td>R$ {{ number_format($produto->calcularValorTotal(), 2, ',', '.') }}</td>
-                        <td>{{ $produto->getDuracaoMeses() }} meses</td>
                         <td>
-                            @if ($produto->getPrecoBase() > 30)
-                                <span class="etiqueta">Destaque</span>
-                            @endif
-                            <a href="{{ route('produtos.show', $loop->index + 1) }}">Detalhes</a>
+                            <span class="badge badge-{{ strtolower($produto->getTipo()) }}">
+                                {{ $produto->getTipo() }}
+                            </span>
                         </td>
+                        <td><strong>{{ $produto->getNome() }}</strong></td>
+                        <td>{{ $produto->getDuracaoMeses() }} {{ $produto->getDuracaoMeses() === 1 ? 'mês' : 'meses' }}</td>
+                        <td>
+                            @if ($produto->getTipo() === 'Trimestral')
+                                <span class="badge badge-discount">10% de desconto</span>
+                            @elseif ($produto->getTipo() === 'Anual')
+                                <span class="badge badge-discount">20% de desconto</span>
+                            @else
+                                <span class="text-muted">Taxa padrão</span>
+                            @endif
+                            @if ($produto->getPrecoBase() > 30)
+                                <span class="badge badge-discount">Destaque</span>
+                            @endif
+                        </td>
+                        <td><strong>R$ {{ number_format($produto->calcularValorTotal(), 2, ',', '.') }}</strong></td>
+                        <td class="valor-mensal">R$ {{ number_format($produto->calcularValorTotal() / $produto->getDuracaoMeses(), 2, ',', '.') }}</td>
+                        <td><a href="{{ route('produtos.show', $loop->index + 1) }}" class="btn btn-primary">Detalhes</a></td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6">Nenhum plano cadastrado.</td>
+                        <td colspan="7">
+                            <div class="empty-state">
+                                <h3>Nenhum Plano Cadastrado</h3>
+                                <p>A lista de planos está vazia no momento. Cadastre o primeiro plano para começar.</p>
+                                <a href="{{ route('produtos.create') }}" class="btn btn-primary">Cadastrar Plano</a>
+                            </div>
+                        </td>
                     </tr>
                 @endforelse
             </tbody>

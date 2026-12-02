@@ -3,7 +3,16 @@
 @section('titulo', 'Contato')
 
 @section('conteudo')
-    <h1>Contato</h1>
-    <p>Fale com a equipe da Academia Energia pelo e-mail contato@academiaenergia.com.br ou pelo telefone (88) 99999-0000.</p>
-    <p><a href="{{ route('sobre') }}">Sobre a academia</a></p>
+    <div class="page-header">
+        <div>
+            <h2>Contato</h2>
+            <p class="page-subtitle">Fale com a equipe FitBoa Viagem.</p>
+        </div>
+    </div>
+
+    <div class="aluno-card">
+        <p>E-mail: contato@fitboaviagem.com.br</p>
+        <p>Telefone: (88) 99999-0000</p>
+        <p><a href="{{ route('sobre') }}">Sobre a FitBoa Viagem</a></p>
+    </div>
 @endsection

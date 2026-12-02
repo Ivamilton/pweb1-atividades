@@ -32,10 +32,10 @@ Route::post('/mensagem', function () {
 });
 
 Route::get('/mensagem', function () {
-    return response('Método não permitido. Use POST.', 405)
+    return response()->view('errors.405', [], 405)
         ->header('Allow', 'POST');
 });
 
 Route::fallback(function () {
-    return response('Essa página não existe na Academia Energia.', 404);
+    return response()->view('errors.404', [], 404);
 });

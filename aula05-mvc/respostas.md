@@ -117,3 +117,40 @@ href="http://127.0.0.1:8000/quem-somos"
 
 - `/inicio` responde 302 (redirecionamento temporário); o cabeçalho `Location: /` informa o destino. É o mesmo mecanismo de redirecionamento HTTP estudado ao observar status e cabeçalhos.
 - O link chama `route('sobre')`, então o Laravel resolve a URL atual pelo nome da rota. Alterar o caminho não exige alterar todos os links.
+
+## Atividade 04
+
+Criei a rota POST `/mensagem`. Como a rota fallback do exercício anterior responde aos caminhos que não casam com uma rota, deixei explícita a resposta GET 405 para mostrar o verbo permitido sem perder a página 404 personalizada nos demais caminhos.
+
+### Saídas do terminal
+
+```text
+curl.exe -i http://127.0.0.1:8000/mensagem
+HTTP/1.1 405 Method Not Allowed
+Allow: POST
+Método não permitido. Use POST.
+
+curl.exe -i -X POST http://127.0.0.1:8000/mensagem
+HTTP/1.1 419 unknown status
+Content-Type: text/html; charset=utf-8
+<title>Page Expired</title>
+```
+
+O acesso GET pelo navegador mostrou a mesma resposta 405. No POST sem token CSRF, o Laravel exibiu “Page Expired”. Os cookies de sessão foram omitidos das transcrições.
+
+| Situação | Status | O que significa |
+|---|---:|---|
+| GET em `/sobre` | 200 | A rota foi encontrada e respondeu normalmente. |
+| GET em `/inicio` | 302 | O servidor redirecionou para `/`. |
+| GET em `/produtos/abc` | 404 | O parâmetro não atende à restrição numérica. |
+| GET em `/mensagem` | 405 | O caminho existe, mas esse verbo não é permitido. |
+| POST em `/mensagem` pelo curl | 419 | O POST foi recusado por falta do token CSRF esperado. |
+
+### Prints
+
+> Salvar capturas reais do erro GET e do formulário de POST sem token em `prints/`.
+
+### Perguntas
+
+- CSRF é a proteção contra requisições forjadas entre sites. O Laravel exige um token ligado à sessão; o cookie `XSRF-TOKEN` e o cookie de sessão participam desse fluxo.
+- Um formulário gerado pelo próprio Laravel inclui `@csrf`, que envia o token oculto junto ao POST.

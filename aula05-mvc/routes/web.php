@@ -24,6 +24,15 @@ Route::get('/saudacao/{nome?}', function (string $nome = 'visitante') {
 
 Route::redirect('/inicio', '/');
 
+Route::post('/mensagem', function () {
+    return 'Mensagem recebida';
+});
+
+Route::get('/mensagem', function () {
+    return response('Método não permitido. Use POST.', 405)
+        ->header('Allow', 'POST');
+});
+
 Route::fallback(function () {
     return response('Essa página não existe na Academia Energia.', 404);
 });

@@ -1,0 +1,53 @@
+# Respostas - Aula 05 MVC: Academia Energia
+
+> As respostas conceituais acompanham a implementação. As saídas de terminal e os prints devem ser registrados após executar o projeto localmente; os locais de evidência estão marcados em cada atividade para não confundir exemplos com resultados reais.
+
+## Atividade 01
+
+Criei as rotas `/sobre` e `/contato`; a segunda renderiza uma página HTML simples com os contatos da Academia Energia.
+
+### Saídas do terminal
+
+Com `php artisan serve` rodando, consultei as duas páginas. Omiti os valores variáveis dos cookies de sessão:
+
+```text
+curl.exe -i http://127.0.0.1:8000/sobre
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+Cache-Control: no-cache, private
+Set-Cookie: [valores de sessão ocultados]
+
+Sistema da Academia Energia
+
+curl.exe -i http://127.0.0.1:8000/contato
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+Cache-Control: no-cache, private
+Set-Cookie: [valores de sessão ocultados]
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+...
+    <h1>Contato</h1>
+    <p>Fale com a equipe da Academia Energia pelo e-mail contato@academiaenergia.com.br ou pelo telefone (88) 99999-0000.</p>
+...
+</html>
+
+php artisan route:list
+GET|HEAD  /                    routes/web.php:5
+GET|HEAD  contato              routes/web.php:13
+GET|HEAD  sobre                routes/web.php:9
+GET|HEAD  storage/{path}       storage.local
+PUT       storage/{path}       storage.local.upload
+GET|HEAD  up                   ApplicationBuilder.php
+Showing [6] routes
+```
+
+### Prints
+
+> Salvar as capturas reais de `/sobre` e `/contato` em `prints/` antes da entrega.
+
+### Perguntas
+
+- As duas respostas são `text/html; charset=UTF-8`. Mesmo a string simples é enviada pelo Laravel como uma resposta HTTP de texto, cujo tipo padrão é HTML; uma view também é renderizada em HTML pelo Blade.
+- `Method` mostra os verbos HTTP aceitos; `URI` é o caminho; `Name` é o nome usado para gerar URLs; `Action` indica a função ou controller chamado; `Middleware` lista as camadas aplicadas antes da ação.

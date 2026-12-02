@@ -51,3 +51,41 @@ Showing [6] routes
 
 - As duas respostas são `text/html; charset=UTF-8`. Mesmo a string simples é enviada pelo Laravel como uma resposta HTTP de texto, cujo tipo padrão é HTML; uma view também é renderizada em HTML pelo Blade.
 - `Method` mostra os verbos HTTP aceitos; `URI` é o caminho; `Name` é o nome usado para gerar URLs; `Action` indica a função ou controller chamado; `Middleware` lista as camadas aplicadas antes da ação.
+
+## Atividade 02
+
+Adicionei `/produtos/{id}` com restrição numérica e `/saudacao/{nome?}` com o nome opcional.
+
+### Saídas do terminal
+
+```text
+curl.exe -i http://127.0.0.1:8000/produtos/7
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+
+Detalhes do plano de treino número 7
+
+curl.exe -i http://127.0.0.1:8000/produtos/abc
+HTTP/1.1 404 Not Found
+Content-Type: text/html; charset=utf-8
+... página padrão 404 do Laravel ...
+
+curl.exe -i http://127.0.0.1:8000/saudacao
+HTTP/1.1 200 OK
+
+Olá, visitante!
+
+curl.exe -i http://127.0.0.1:8000/saudacao/Ana
+HTTP/1.1 200 OK
+
+Olá, Ana!
+```
+
+### Prints
+
+> Salvar capturas reais das quatro URLs em `prints/`.
+
+### Perguntas
+
+- `/produtos/abc` não combina com a restrição `whereNumber('id')`, então o Laravel não encontra uma rota correspondente e responde 404.
+- O `?` torna `{nome}` opcional. O padrão `= 'visitante'` fornece o valor quando o segmento não veio; sem esse padrão, o parâmetro não teria valor para a função e a requisição causaria erro.

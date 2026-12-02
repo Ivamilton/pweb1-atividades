@@ -324,6 +324,50 @@ Capturas reais: `prints/atividade09-formulario.png`, `prints/atividade09-vazio.p
 - Quando a validação falha, Laravel redireciona de volta com erros e entradas anteriores na sessão; `old()` recupera os valores para preencher o formulário novamente.
 - O redirecionamento após o POST evita que atualizar a página envie o mesmo cadastro outra vez (padrão POST/Redirect/GET).
 - Os cadastros ficam ligados à sessão, não são um armazenamento permanente. Quando a sessão expirar ou for encerrada, os dados podem desaparecer; a persistência em banco de dados resolveria isso.text
+
+## Atividade 10
+
+Criei o resource controller `MatriculaController` e registrei `Route::resource('matriculas', ...)`. O CRUD guarda objetos `Aluno` na sessão, valida nome, CPF e plano, evita CPFs duplicados e oferece cadastro, detalhes, edição e exclusão.
+
+### Saídas do terminal
+
+```text
+php artisan route:list --name=matriculas
+GET|HEAD  matriculas                    matriculas.index
+POST      matriculas                    matriculas.store
+GET|HEAD  matriculas/create             matriculas.create
+GET|HEAD  matriculas/{matricula}        matriculas.show
+PUT|PATCH matriculas/{matricula}        matriculas.update
+DELETE    matriculas/{matricula}        matriculas.destroy
+GET|HEAD  matriculas/{matricula}/edit   matriculas.edit
+Showing [7] routes
+
+curl.exe -i -X DELETE http://127.0.0.1:8000/matriculas/0
+HTTP/1.1 419 unknown status
+Page Expired
+```
+
+No navegador, a listagem vazia respondeu 200; o cadastro redirecionou (302) para a listagem, o detalhe respondeu 200 e a exclusão pelo formulário redirecionou com mensagem de sucesso. As capturas mostram esses estados; o teste curl sem token CSRF foi recusado com 419. Os cookies de sessão foram omitidos.
+
+| Método do controller | Verbo HTTP | URI | Nome da rota | Para que serve |
+|---|---|---|---|---|
+| `index` | GET | `/matriculas` | `matriculas.index` | Lista matrículas ou mostra estado vazio. |
+| `create` | GET | `/matriculas/create` | `matriculas.create` | Exibe o formulário de matrícula. |
+| `store` | POST | `/matriculas` | `matriculas.store` | Valida e armazena um aluno na sessão. |
+| `show` | GET | `/matriculas/{matricula}` | `matriculas.show` | Mostra os dados da matrícula. |
+| `edit` | GET | `/matriculas/{matricula}/edit` | `matriculas.edit` | Exibe o formulário preenchido para edição. |
+| `update` | PUT/PATCH | `/matriculas/{matricula}` | `matriculas.update` | Valida e atualiza os dados da matrícula. |
+| `destroy` | DELETE | `/matriculas/{matricula}` | `matriculas.destroy` | Remove a matrícula da sessão. |
+
+### Prints
+
+Capturas reais: `prints/atividade10-vazio.png`, `prints/atividade10-cadastro.png`, `prints/atividade10-detalhe.png`, `prints/atividade10-exclusao.png`.
+
+### Perguntas
+
+- HTML envia formulários usando GET ou POST. `@method('DELETE')` inclui um campo oculto `_method`; o middleware do Laravel usa esse valor para interpretar a requisição como DELETE.
+- O curl sem token recebeu 419 porque o middleware CSRF recusou a requisição antes de executar a exclusão.
+- Na atividade 09 escrevi duas rotas explícitas; agora uma chamada `Route::resource` registra sete rotas convencionais. Isso reduz repetição e padroniza os nomes, mas também pode expor ações que o projeto não pretende usar e exige métodos correspondentes no controller.text
 curl.exe -i http://127.0.0.1:8000/quem-somos
 HTTP/1.1 200 OK
 ... (cookie de sessão omitido)

@@ -5,5 +5,6 @@
         <a href="{{ route('sobre') }}">Sobre</a>
         <a href="{{ route('contato') }}">Contato</a>
         <a href="{{ route('produtos.index') }}">Planos</a>
+        <a href="{{ route('matriculas.index') }}">Matrículas</a>
     </nav>
 </header>

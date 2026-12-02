@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\MatriculaController;
 use App\Http\Controllers\PaginaController;
 use App\Http\Controllers\ProdutoController;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +17,9 @@ Route::post('/produtos', [ProdutoController::class, 'store'])->name('produtos.st
 Route::get('/produtos/{id}', [ProdutoController::class, 'show'])
     ->whereNumber('id')
     ->name('produtos.show');
+
+Route::resource('matriculas', MatriculaController::class)
+    ->where(['matricula' => '[0-9]+']);
 
 Route::get('/saudacao/{nome?}', function (string $nome = 'visitante') {
     return "Olá, {$nome}!";

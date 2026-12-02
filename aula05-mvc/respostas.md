@@ -45,7 +45,7 @@ Showing [6] routes
 
 ### Prints
 
-> Salvar as capturas reais de `/sobre` e `/contato` em `prints/` antes da entrega.
+Capturas reais: `prints/atividade01-sobre.png`, `prints/atividade01-contato.png`.
 
 ### Perguntas
 
@@ -83,7 +83,7 @@ Olá, Ana!
 
 ### Prints
 
-> Salvar capturas reais das quatro URLs em `prints/`.
+Capturas reais: `prints/atividade02-produtos.png`, `prints/atividade02-produtos-invalido.png`, `prints/atividade02-saudacao.png`, `prints/atividade02-saudacao-ana.png`.
 
 ### Perguntas
 
@@ -111,7 +111,7 @@ href="http://127.0.0.1:8000/quem-somos"
 
 ### Prints
 
-> Salvar capturas reais de `/inicio`, da página 404 e do link funcionando em `prints/`.
+Capturas reais: `prints/atividade03-redirecionamento.png`, `prints/atividade03-nao-encontrado.png`, `prints/atividade03-link-sobre.png`.
 
 ### Perguntas
 
@@ -148,9 +148,51 @@ O acesso GET pelo navegador mostrou a mesma resposta 405. No POST sem token CSRF
 
 ### Prints
 
-> Salvar capturas reais do erro GET e do formulário de POST sem token em `prints/`.
+Capturas reais: `prints/atividade04-metodo-nao-permitido.png`, `prints/atividade04-csrf.png`.
 
 ### Perguntas
 
 - CSRF é a proteção contra requisições forjadas entre sites. O Laravel exige um token ligado à sessão; o cookie `XSRF-TOKEN` e o cookie de sessão participam desse fluxo.
 - Um formulário gerado pelo próprio Laravel inclui `@csrf`, que envia o token oculto junto ao POST.
+
+## Atividade 05
+
+Criei o layout Blade compartilhado, o menu parcial com links gerados por `route()`, as páginas de início, sobre e contato, e o CSS público. Nomeei as rotas `/` e `/contato`; a rota `sobre` continua nomeada mesmo com o caminho `/quem-somos`.
+
+### Saídas do terminal
+
+```text
+curl.exe -i http://127.0.0.1:8000/
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+
+curl.exe -i http://127.0.0.1:8000/quem-somos
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+
+curl.exe -i http://127.0.0.1:8000/contato
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+```
+
+### Prints
+
+Capturas reais: `prints/atividade05-inicio.png`, `prints/atividade05-sobre.png`, `prints/atividade05-contato.png`.
+
+### Perguntas
+
+- O código-fonte recebido pelo navegador contém HTML pronto, sem `@extends` nem `@yield`, porque o Laravel compilou a view Blade antes de responder.
+- O mecanismo Blade do Laravel transforma as diretivas e expressões em HTML.
+- `public/` é a raiz de arquivos acessíveis diretamente pelo navegador; por isso a folha `public/css/estilo.css` é servida como recurso estático, em vez de ser tratada como view.
+- Testei sem `@endsection`: o Laravel respondeu 200, mas o conteúdo da página apareceu antes do `<!DOCTYPE html>` do layout (e, portanto, fora do `<main>`). Recoloquei `@endsection`; com ele, o conteúdo é renderizado dentro da página compartilhada.
+
+```text
+curl.exe -i http://127.0.0.1:8000/quem-somos
+HTTP/1.1 200 OK
+... (cookie de sessão omitido)
+
+<h1>Sobre a Academia Energia</h1>
+...
+<!DOCTYPE html>
+<html lang="pt-BR">
+```

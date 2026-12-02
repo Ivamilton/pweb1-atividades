@@ -7,6 +7,7 @@ Repositorio de atividades da disciplina, organizado por aula e por questao.
 | Aula | Pasta | Tema |
 |---|---|---|
 | 02 | [aula02-php-http](aula02-php-http/) | PHP e HTTP na pratica |
+| 05 | [aula05-mvc](aula05-mvc/) | Rotas, Views e Controllers no Laravel |
 
 ## Projeto Integrador
 
@@ -21,5 +22,6 @@ Cada questao possui o codigo executado e um `respostas.md` com a analise, as sai
 
 Entre na pasta da aula ou do projeto e siga as instrucoes correspondentes:
 - Aula 02: [README da Aula 02](aula02-php-http/README.md)
+- Aula 05: [Projeto Laravel](aula05-mvc/)
 - Projeto Integrador v1: [README do Projeto v1](projeto/v1/README.md)
 - Projeto Integrador v2: [README do Projeto v2](projeto/v2/README.md)

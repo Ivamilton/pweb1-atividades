@@ -1,6 +1,6 @@
 # Respostas - Aula 05 MVC: Academia Energia
 
-> As respostas conceituais acompanham a implementação. As saídas de terminal e os prints devem ser registrados após executar o projeto localmente; os locais de evidência estão marcados em cada atividade para não confundir exemplos com resultados reais.
+> Respostas e resultados observados na implementação local. Valores de cookies de sessão foram ocultados.
 
 ## Atividade 01
 
@@ -27,10 +27,14 @@ Set-Cookie: [valores de sessão ocultados]
 
 <!DOCTYPE html>
 <html lang="pt-BR">
-...
+<head>
+    <meta charset="UTF-8">
+    <title>Contato | Academia Energia</title>
+</head>
+<body>
     <h1>Contato</h1>
     <p>Fale com a equipe da Academia Energia pelo e-mail contato@academiaenergia.com.br ou pelo telefone (88) 99999-0000.</p>
-...
+</body>
 </html>
 
 php artisan route:list
@@ -68,7 +72,7 @@ Detalhes do plano de treino número 7
 curl.exe -i http://127.0.0.1:8000/produtos/abc
 HTTP/1.1 404 Not Found
 Content-Type: text/html; charset=utf-8
-... página padrão 404 do Laravel ...
+[página HTML 404 padrão do Laravel; corpo extenso omitido]
 
 curl.exe -i http://127.0.0.1:8000/saudacao
 HTTP/1.1 200 OK
@@ -80,10 +84,6 @@ HTTP/1.1 200 OK
 
 Olá, Ana!
 ```
-
-### Prints
-
-Capturas reais: `prints/atividade02-produtos.png`, `prints/atividade02-produtos-invalido.png`, `prints/atividade02-saudacao.png`, `prints/atividade02-saudacao-ana.png`.
 
 ### Perguntas
 
@@ -148,7 +148,7 @@ O acesso GET pelo navegador mostrou a mesma resposta 405. No POST sem token CSRF
 
 ### Prints
 
-Capturas reais: `prints/atividade04-metodo-nao-permitido.png`, `prints/atividade04-csrf.png`.
+Captura real do GET: `prints/atividade04-metodo-nao-permitido.png`. O POST com erro 419 foi verificado no terminal; o valor do cookie CSRF não é copiado para o repositório.
 
 ### Perguntas
 
@@ -186,8 +186,6 @@ Capturas reais: `prints/atividade05-inicio.png`, `prints/atividade05-sobre.png`,
 - `public/` é a raiz de arquivos acessíveis diretamente pelo navegador; por isso a folha `public/css/estilo.css` é servida como recurso estático, em vez de ser tratada como view.
 - Testei sem `@endsection`: o Laravel respondeu 200, mas o conteúdo da página apareceu antes do `<!DOCTYPE html>` do layout (e, portanto, fora do `<main>`). Recoloquei `@endsection`; com ele, o conteúdo é renderizado dentro da página compartilhada.
 
-```text
-
 ## Atividade 06
 
 Adicionei ao menu a listagem nomeada `produtos.index`. A view recebe três opções de planos, mostra os dados em uma tabela com `@forelse` e marca como destaque os preços acima de R$ 30,00.
@@ -222,7 +220,7 @@ Capturas reais: `prints/atividade06-planos.png`, `prints/atividade06-vazio.png`,
 ### Perguntas
 
 - `{{ }}` escapa o conteúdo com `htmlspecialchars`, evitando que texto do usuário seja interpretado como HTML ou JavaScript. `{!! !!}` imprime HTML sem escape.
-- `@forelse` itera e já oferece o bloco `@empty` para a lista vazia, mantendo o tratamento de vazio junto à própria listagem.text
+- `@forelse` itera e já oferece o bloco `@empty` para a lista vazia, mantendo o tratamento de vazio junto à própria listagem.
 
 ## Atividade 07
 
@@ -239,6 +237,7 @@ Showing [13] routes
 
 Teste temporário com o método 'sobr' na rota sobre:
 HTTP/1.1 500 Internal Server Error
+Call to undefined method App\Http\Controllers\PaginaController::sobr()
 ```
 
 Após conferir o erro, restaurei o método para `sobre`; as três páginas responderam novamente com status 200.
@@ -247,7 +246,7 @@ Após conferir o erro, restaurei o método para `sobre`; as três páginas respo
 
 - Na coluna `Action`, as closures agora aparecem como ações do `PaginaController`.
 - O namespace é `App\Http\Controllers`. O mapeamento PSR-4 `App\\` para `app/` no `composer.json` faz esse namespace corresponder à pasta `app/Http/Controllers`.
-- Quando a rota aponta para um método inexistente, o Laravel responde 500 Internal Server Error porque não consegue chamar a ação. Corrigi o nome para `sobre()`.text
+- Quando a rota aponta para um método inexistente, o Laravel responde 500 Internal Server Error porque não consegue chamar a ação. Corrigi o nome para `sobre()`.
 
 ## Atividade 08
 
@@ -285,7 +284,7 @@ Capturas reais: `prints/atividade08-listagem.png`, `prints/atividade08-detalhe.p
 
 - `calcularValorTotal()` é polimórfico: cada classe filha implementa o método com seu próprio cálculo de mensalidade, desconto e duração.
 - `abort(404)` encerra a ação como recurso inexistente; o curl recebeu 404 em `/produtos/99`.
-- O navegador solicita a URL; o roteador encontra `produtos.show`, chama `ProdutoController::show($id)`, o controller encontra o objeto e entrega `produtos.show`; Blade renderiza o HTML da resposta.text
+- O navegador solicita a URL; o roteador encontra `produtos.show`, chama `ProdutoController::show($id)`, o controller encontra o objeto e entrega `produtos.show`; Blade renderiza o HTML da resposta.
 
 ## Atividade 09
 
@@ -323,7 +322,7 @@ Capturas reais: `prints/atividade09-formulario.png`, `prints/atividade09-vazio.p
 
 - Quando a validação falha, Laravel redireciona de volta com erros e entradas anteriores na sessão; `old()` recupera os valores para preencher o formulário novamente.
 - O redirecionamento após o POST evita que atualizar a página envie o mesmo cadastro outra vez (padrão POST/Redirect/GET).
-- Os cadastros ficam ligados à sessão, não são um armazenamento permanente. Quando a sessão expirar ou for encerrada, os dados podem desaparecer; a persistência em banco de dados resolveria isso.text
+- Os cadastros ficam ligados à sessão, não são um armazenamento permanente. Quando a sessão expirar ou for encerrada, os dados podem desaparecer; a persistência em banco de dados resolveria isso.
 
 ## Atividade 10
 
@@ -367,13 +366,4 @@ Capturas reais: `prints/atividade10-vazio.png`, `prints/atividade10-cadastro.png
 
 - HTML envia formulários usando GET ou POST. `@method('DELETE')` inclui um campo oculto `_method`; o middleware do Laravel usa esse valor para interpretar a requisição como DELETE.
 - O curl sem token recebeu 419 porque o middleware CSRF recusou a requisição antes de executar a exclusão.
-- Na atividade 09 escrevi duas rotas explícitas; agora uma chamada `Route::resource` registra sete rotas convencionais. Isso reduz repetição e padroniza os nomes, mas também pode expor ações que o projeto não pretende usar e exige métodos correspondentes no controller.text
-curl.exe -i http://127.0.0.1:8000/quem-somos
-HTTP/1.1 200 OK
-... (cookie de sessão omitido)
-
-<h1>Sobre a Academia Energia</h1>
-...
-<!DOCTYPE html>
-<html lang="pt-BR">
-```
+- Na atividade 09 escrevi duas rotas explícitas; agora uma chamada `Route::resource` registra sete rotas convencionais. Isso reduz repetição e padroniza os nomes, mas também pode expor ações que o projeto não pretende usar e exige métodos correspondentes no controller.

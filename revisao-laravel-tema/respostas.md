@@ -37,3 +37,81 @@ O projeto de partida possui **12 rotas** (`Showing [12] routes`):
 ### c) Se você precisou terminar algo do sábado, diga o quê.
 
 Não foi necessário terminar nenhuma pendência do sábado: a listagem (`/planos`), o detalhe (`/planos/0`), a rota JSON (`/planos/json`) e o cadastro (`/planos/novo`) já estavam completos e funcionando normalmente.
+
+---
+
+## Tarefa 02: lendo o mapa de rotas
+
+### a) As quatro saídas
+
+1. `php artisan route:list --except-vendor --method=POST`
+```text
+  POST       planos ............................................................. planos.store › PlanoController@store
+
+                                                                                                    Showing [1] routes
+```
+
+2. `php artisan route:list --except-vendor --name=planos`
+```text
+  GET|HEAD   planos ............................................................. planos.index › PlanoController@index
+  POST       planos ............................................................. planos.store › PlanoController@store
+  GET|HEAD   planos/json .......................................................... planos.json › PlanoController@json
+  GET|HEAD   planos/novo ...................................................... planos.create › PlanoController@create
+  GET|HEAD   planos/{indice} ...................................................... planos.show › PlanoController@show
+
+                                                                                                    Showing [5] routes
+```
+
+3. `php artisan route:list --except-vendor --path=planos`
+```text
+  GET|HEAD   planos ............................................................. planos.index › PlanoController@index
+  POST       planos ............................................................. planos.store › PlanoController@store
+  GET|HEAD   planos/json .......................................................... planos.json › PlanoController@json
+  GET|HEAD   planos/novo ...................................................... planos.create › PlanoController@create
+  GET|HEAD   planos/{indice} ...................................................... planos.show › PlanoController@show
+
+                                                                                                    Showing [5] routes
+```
+
+4. `php artisan route:list --except-vendor -v`
+```text
+  GET|HEAD   / ............................................................................ inicio › routes/web.php:42
+             ⇂ web
+  GET|HEAD   inicio .............................................................. inicio.redirect › routes/web.php:37
+             ⇂ web
+  GET|HEAD   manutencao ............................................................... manutencao › routes/web.php:32
+             ⇂ web
+  GET|HEAD   planos ............................................................. planos.index › PlanoController@index
+             ⇂ web
+  POST       planos ............................................................. planos.store › PlanoController@store
+             ⇂ web
+  GET|HEAD   planos/json .......................................................... planos.json › PlanoController@json
+             ⇂ web
+  GET|HEAD   planos/novo ...................................................... planos.create › PlanoController@create
+             ⇂ web
+  GET|HEAD   planos/{indice} ...................................................... planos.show › PlanoController@show
+             ⇂ web
+  GET|HEAD   simular/{mensalidade} ....................................................... simular › routes/web.php:23
+             ⇂ web
+  GET|HEAD   sobre .......................................................................... sobre › routes/web.php:8
+             ⇂ web
+  GET|HEAD   status ....................................................................... status › routes/web.php:13
+             ⇂ web
+  GET|HEAD   {fallbackPlaceholder} ................................................................. routes/web.php:65
+             ⇂ web
+
+                                                                                                   Showing [12] routes
+```
+
+### b) Qual a diferença entre `--name` e `--path`? Dê um exemplo da sua saída em que os dois filtros dão resultados diferentes (ou explique por que deram o mesmo).
+
+O filtro `--name` busca rotas cujo **nome (apelido)** definido em `->name(...)` contenha o texto informado, enquanto `--path` busca rotas cujo **caminho da URL** contenha o texto informado.
+
+Na minha saída, `--name=planos` e `--path=planos` deram exatamente os mesmos 5 resultados porque todas as rotas de planos possuem `"planos"` tanto na URL (`/planos`, `/planos/json`, `/planos/novo`, `/planos/{indice}`) quanto no nome (`planos.index`, `planos.store`, `planos.json`, `planos.create`, `planos.show`). Já se filtrarmos por `inicio`, `--name=inicio` retornaria duas rotas (`/` com nome `inicio` e `/inicio` com nome `inicio.redirect`), enquanto `--path=inicio` retornaria apenas `/inicio`, pois a rota `/` não contém `"inicio"` no seu caminho de URL.
+
+### c) No `-v`, qual middleware aparece nas suas rotas? Que três coisas que você já usou dependem dele?
+
+O middleware que aparece em todas as rotas é o **`web`** (`⇂ web`). Três recursos já utilizados no projeto (especialmente no R08 do sábado) que dependem desse grupo de middlewares são:
+1. **Sessão (`session()`):** usada para armazenar os planos cadastrados (`session()->push('planos', $dados)` e `session('planos', [])`), além das mensagens flash (`->with('sucesso', ...)`) e erros de validação (`withErrors()`, `withInput()`).
+2. **Proteção CSRF (`@csrf`):** valida o token oculto enviado no formulário `POST /planos` para impedir envios forjados de fora do site.
+3. **Cookies:** o middleware gerencia os cookies da requisição, incluindo o cookie de sessão criptografado que identifica o visitante entre requisições.

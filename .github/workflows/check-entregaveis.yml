@@ -23,7 +23,7 @@ jobs:
         shell: bash
         run: |
           missing=0
-          for root in sabado-letivo aula05-mvc; do
+          for root in sabado-letivo aula05-mvc revisao-laravel-tema; do
             checklist="$root/.entregaveis"
             while IFS= read -r path || [[ -n "$path" ]]; do
               [[ -z "$path" ]] && continue

@@ -1,6 +1,5 @@
 <?php
 
-use App\Domain\Academia\PlanoTrimestral;
 use App\Http\Controllers\PlanoController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -21,15 +20,6 @@ Route::get('/status', function () {
         'versao'  => app()->version(),
     ]);
 })->name('status');
-
-// R03 — Simular plano trimestral com mensalidade informada na URL
-Route::get('/simular/{mensalidade}', function (float $mensalidade) {
-    $plano = new PlanoTrimestral('Simulação Trimestral', $mensalidade);
-    $total = number_format($plano->calcularValorTotal(), 2, ',', '.');
-    return "Plano {$plano->getTipo()} ({$plano->getDuracaoMeses()} meses) com mensalidade base R$ "
-        . number_format($mensalidade, 2, ',', '.')
-        . " sai por R$ {$total} (10% de desconto).";
-})->where('mensalidade', '[0-9]+(\.[0-9]+)?')->name('simular');
 
 // T03 — Manutenção com Route::view e status 503
 Route::view('/manutencao', 'manutencao', [], 503)->name('manutencao');
@@ -79,6 +69,12 @@ Route::post('/planos',     [PlanoController::class, 'store'])->name('planos.stor
 Route::get('/planos/{indice}', [PlanoController::class, 'show'])
     ->whereNumber('indice')
     ->name('planos.show');
+
+// T05 — Simulação no controller com dois parâmetros (um opcional)
+Route::get('/planos/{indice}/simular/{quantidade?}', [PlanoController::class, 'simular'])
+    ->whereNumber('indice')
+    ->where('quantidade', '[0-9]+(\.[0-9]+)?')
+    ->name('planos.simular');
 
 // R06 — Fallback: última rota do arquivo
 Route::fallback(function () {

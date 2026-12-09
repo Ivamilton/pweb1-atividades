@@ -109,4 +109,22 @@ class PlanoController extends Controller
             ->route('planos.index')
             ->with('sucesso', "{$plano->getNome()} ({$plano->getTipo()}) cadastrado com sucesso!");
     }
+
+    /** GET /planos/{indice}/simular/{quantidade?} — simula valor para uma quantidade */
+    public function simular(Request $request, int $indice, float $quantidade = 1): View|JsonResponse
+    {
+        $plano = $this->itens()[$indice] ?? abort(404);
+        $total = round($plano->calcularValorTotal() * $quantidade, 2);
+
+        if ($request->query('formato') === 'json') {
+            return response()->json([
+                'plano'      => $plano->getNome(),
+                'tipo'       => $plano->getTipo(),
+                'quantidade' => $quantidade,
+                'total'      => $total,
+            ]);
+        }
+
+        return view('planos.simular', compact('plano', 'indice', 'quantidade', 'total'));
+    }
 }

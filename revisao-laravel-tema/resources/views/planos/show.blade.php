@@ -187,6 +187,15 @@
             <span class="label">Valor total calculado</span>
             <span class="valor">R$ {{ number_format($plano->calcularValorTotal(), 2, ',', '.') }}</span>
         </div>
+
+        <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-subtle);">
+            <p style="font-size: 0.9rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.65rem;">Simular quantidade:</p>
+            <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+                <a href="{{ route('planos.simular', ['indice' => $indice, 'quantidade' => 1]) }}" style="padding: 0.45rem 0.9rem; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.88rem;">1x</a>
+                <a href="{{ route('planos.simular', ['indice' => $indice, 'quantidade' => 2]) }}" style="padding: 0.45rem 0.9rem; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.88rem;">2x</a>
+                <a href="{{ route('planos.simular', ['indice' => $indice, 'quantidade' => 5]) }}" style="padding: 0.45rem 0.9rem; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.88rem;">5x</a>
+            </div>
+        </div>
     </div>
 </div>
 @endsection

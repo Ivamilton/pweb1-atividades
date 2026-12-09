@@ -186,3 +186,34 @@ Embora `Route::any` aceite todos os verbos HTTP, todas as rotas declaradas em `r
 ### c) Por que o `DELETE` no `/contato` deu um código e o `POST` pelo `curl` deu outro?
 
 O `/contato` foi definido com `Route::match(['get', 'post'], ...)`, então o verbo `DELETE` **não está na lista de métodos permitidos** pela rota — por isso o roteador do Laravel respondeu `405 Method Not Allowed`. Já o verbo `POST` **está** na lista do `match`, então a rota aceita o método, mas a requisição é barrada logo em seguida pelo middleware de CSRF porque o `curl` não enviou o token `@csrf`, resultando em `419`.
+
+---
+
+## Tarefa 05: parâmetros para o controller
+
+### a) O resultado de `/planos/0/simular`, `/planos/0/simular/2.5`, `/planos/0/simular/2.5?formato=json` e `/planos/99/simular/2`.
+
+- **`/planos/0/simular`:** status `200 OK`, renderiza a view `planos.simular` com `Plano Básico` (Mensal), quantidade padrão `1` e total `R$ 120,00`.
+- **`/planos/0/simular/2.5`:** status `200 OK`, renderiza a view `planos.simular` com `Plano Básico`, quantidade `2.5` e total `R$ 300,00`.
+- **`/planos/0/simular/2.5?formato=json`:** status `200 OK` (`Content-Type: application/json`), retorna:
+```json
+{"plano":"Plano Básico","tipo":"Mensal","quantidade":2.5,"total":300}
+```
+- **`/planos/99/simular/2`:** status `404 Not Found` (o índice `99` não existe em `$this->itens()`, então o método dispara `abort(404)`).
+
+### b) Explique como cada pedaço da URL chegou a cada parâmetro do método. O `Request` é o primeiro parâmetro e não está na URL: de onde ele vem?
+
+Na rota `/planos/{indice}/simular/{quantidade?}`:
+- O segmento `{indice}` da URL é extraído pelo roteador (validado por `whereNumber('indice')`), convertido para `int` pelo type-hint e passado para `$indice`.
+- O segmento opcional `{quantidade?}` (validado pela regex `[0-9]+(\.[0-9]+)?`) é convertido para `float` e passado para `$quantidade`; quando omitido na URL, assume o valor padrão `1`.
+- O parâmetro `Request $request` **não vem da URL**: ele é injetado automaticamente pelo **Service Container** do Laravel (injeção de dependência), que detecta o tipo `Illuminate\Http\Request` na assinatura do método e entrega o objeto da requisição HTTP atual (contendo query string, método, headers, etc.).
+
+### c) Tire o `= 1` do método e acesse `/planos/0/simular`. Copie o erro, explique e devolva o valor padrão.
+
+**Erro obtido (`500 Internal Server Error`):**
+```text
+ArgumentCountError
+Too few arguments to function App\Http\Controllers\PlanoController::simular(), 2 passed in C:\Users\sian0\Documents\pweb1-atividades\revisao-laravel-tema\vendor\laravel\framework\src\Illuminate\Routing\ControllerDispatcher.php on line 46 and exactly 3 expected
+```
+
+**Explicação:** como `{quantidade?}` é opcional na rota, a URL `/planos/0/simular` combina com a rota, mas o Laravel só consegue passar 2 argumentos para o método (`$request` e `$indice`). Sem o valor padrão `= 1`, o PHP exige 3 argumentos obrigatórios e lança `ArgumentCountError`. Após o teste, o valor padrão `= 1` foi devolvido.

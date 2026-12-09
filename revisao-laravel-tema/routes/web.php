@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PaginaController;
 use App\Http\Controllers\PlanoController;
 use Illuminate\Http\Request;
@@ -53,6 +54,16 @@ Route::controller(PlanoController::class)
             ->whereNumber('indice')
             ->where('quantidade', '[0-9]+(\.[0-9]+)?')
             ->name('simular');
+    });
+
+// Área administrativa (prefix + name + controller)
+Route::prefix('admin')
+    ->name('admin.')
+    ->controller(AdminController::class)
+    ->group(function () {
+        Route::get('/', 'painel')->name('painel');
+        Route::post('/limpar', 'limpar')->name('limpar');
+        Route::view('/ajuda', 'admin.ajuda')->name('ajuda');
     });
 
 // Fallback: última rota do arquivo

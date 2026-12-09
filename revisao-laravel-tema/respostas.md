@@ -268,3 +268,36 @@ Deixaram de se repetir:
 - O prefixo de nome `planos.` em cada `->name(...)` do grupo de planos.
 
 O arquivo `routes/web.php` tinha **82 linhas** antes da refatoração e passou a ter **61 linhas** agora.
+
+---
+
+## Tarefa 07: uma área administrativa
+
+### a) A saída de `php artisan route:list --path=admin`.
+
+```text
+  GET|HEAD   admin ............................................................. admin.painel › AdminController@painel
+  GET|HEAD   admin/ajuda ................................................................................. admin.ajuda
+  POST       admin/limpar ...................................................... admin.limpar › AdminController@limpar
+
+                                                                                                    Showing [3] routes
+```
+
+### b) Cadastre dois itens, abra o painel, limpe e abra a lista de novo. O que aconteceu em cada passo?
+
+1. **Cadastro de dois itens (`Plano Plus` mensal e `Plano VIP` anual):** os dados foram validados por `PlanoController@store` e salvos na chave `planos` da sessão atual.
+2. **Abertura do painel (`/admin`):** o `AdminController@painel` leu os 2 itens de `session('planos', [])` e exibiu `Total de planos cadastrados na sessão: 2`, detalhando `Mensal: 1` e `Anual: 1`.
+3. **Limpeza (`POST /admin/limpar`):** o formulário com `@csrf` enviou a requisição para `AdminController@limpar`, que executou `session()->forget('planos')`, redirecionou para `/admin` com a mensagem flash `Cadastros apagados.` e o contador voltou para `0`.
+4. **Abertura da lista (`/planos` / `/planos/json`):** os planos cadastrados na sessão desapareceram da listagem, restando apenas os 3 planos fixos (`Plano Básico`, `Plano Fit` e `Plano Black`).
+
+### c) Tire o ponto de `name('admin.')` e rode o `route:list` de novo. O que mudou? O que quebrou no menu? Devolva o ponto.
+
+**Saída do `php artisan route:list --path=admin` sem o ponto:**
+```text
+  GET|HEAD   admin .............................................................. adminpainel › AdminController@painel
+  GET|HEAD   admin/ajuda .................................................................................. adminajuda
+  POST       admin/limpar ....................................................... adminlimpar › AdminController@limpar
+```
+
+- **O que mudou:** o Laravel concatenou o prefixo diretamente com o nome de cada rota sem o ponto separador, gerando `adminpainel`, `adminajuda` e `adminlimpar` em vez de `admin.painel`, `admin.ajuda` e `admin.limpar`.
+- **O que quebrou no menu:** ao acessar o site (`/`), o menu chamou `route('admin.painel')`, que não existia mais, lançando o erro `500 Internal Server Error` (`Symfony\Component\Routing\Exception\RouteNotFoundException: Route [admin.painel] not defined.`). Após o teste, o ponto em `name('admin.')` foi devolvido.

@@ -4,10 +4,12 @@ use App\Domain\Academia\PlanoTrimestral;
 use App\Http\Controllers\PlanoController;
 use Illuminate\Support\Facades\Route;
 
-// R03 — Texto sobre o sistema
-Route::get('/sobre', function () {
-    return 'Academia Boa Forma — sistema de gerenciamento de planos de academia (mensal, trimestral e anual). Tema 07 | Programação Web I | IFCE';
-})->name('sobre');
+// T03 — Sobre com Route::view recebendo dados
+Route::view('/sobre', 'sobre', [
+    'sistema' => 'Academia Boa Forma',
+    'tema'    => 'Tema 07 — Academia',
+    'versao'  => '2.0',
+])->name('sobre');
 
 // R03 — Status do sistema em JSON
 Route::get('/status', function () {
@@ -28,10 +30,11 @@ Route::get('/simular/{mensalidade}', function (float $mensalidade) {
         . " sai por R$ {$total} (10% de desconto).";
 })->where('mensalidade', '[0-9]+(\.[0-9]+)?')->name('simular');
 
-// R03 — Manutenção (503)
-Route::get('/manutencao', function () {
-    return response('Sistema em manutenção. Tente mais tarde.', 503);
-})->name('manutencao');
+// T03 — Manutenção com Route::view e status 503
+Route::view('/manutencao', 'manutencao', [], 503)->name('manutencao');
+
+// T03 — Redirecionamento permanente (301) de endereço antigo para a lista
+Route::permanentRedirect('/catalogo', '/planos');
 
 // R03 — Redirecionamento /inicio -> / (302)
 Route::get('/inicio', function () {

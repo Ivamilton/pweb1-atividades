@@ -115,3 +115,38 @@ O middleware que aparece em todas as rotas é o **`web`** (`⇂ web`). Três rec
 1. **Sessão (`session()`):** usada para armazenar os planos cadastrados (`session()->push('planos', $dados)` e `session('planos', [])`), além das mensagens flash (`->with('sucesso', ...)`) e erros de validação (`withErrors()`, `withInput()`).
 2. **Proteção CSRF (`@csrf`):** valida o token oculto enviado no formulário `POST /planos` para impedir envios forjados de fora do site.
 3. **Cookies:** o middleware gerencia os cookies da requisição, incluindo o cookie de sessão criptografado que identifica o visitante entre requisições.
+
+---
+
+## Tarefa 03: `Route::view` e redirecionamento permanente
+
+### a) `curl.exe -I` de `/catalogo` e de `/inicio` (o 302 do sábado): primeira linha e `Location`. Qual a diferença entre os dois códigos? Por que `/catalogo` merece um 301?
+
+- **`/catalogo`:**
+```text
+HTTP/1.1 301 Moved Permanently
+Location: /planos
+```
+
+- **`/inicio`:**
+```text
+HTTP/1.1 302 Found
+Location: http://127.0.0.1:8010
+```
+
+**Diferença entre 301 e 302:** o código `301 Moved Permanently` indica que a URL mudou **em definitivo** para o novo endereço (os navegadores e mecanismos de busca guardam o redirecionamento em cache e passam a ir direto ao destino). Já o `302 Found` indica um redirecionamento **temporário**, fazendo o navegador consultar o endereço original novamente em acessos futuros.
+
+O `/catalogo` merece um `301` porque representa um endereço antigo que foi substituído permanentemente pela rota oficial da listagem de planos (`/planos`).
+
+### b) `curl.exe -i` de `/manutencao`: primeira linha e `Content-Type`. O que mudou em relação ao sábado?
+
+```text
+HTTP/1.1 503 Service Unavailable
+Content-Type: text/html; charset=utf-8
+```
+
+Em relação ao sábado, o código de status continua sendo `503 Service Unavailable` e o `Content-Type` segue como `text/html; charset=utf-8`, porém agora a rota não precisa mais de uma closure com `response(...)`: o próprio `Route::view('/manutencao', 'manutencao', [], 503)` entrega uma view Blade completa usando o layout do sistema (`layouts.app`), mantendo o menu, o CSS e o rodapé mesmo na tela de manutenção.
+
+### c) Quando usar `Route::view` e quando é preciso um controller?
+
+Usa-se `Route::view` para **páginas fixas ou simples** que apenas renderizam um template Blade (com ou sem dados estáticos e um código de status HTTP), sem lógica de negócio, cálculos, validação ou consulta a dados dinâmicos. Quando a rota precisa **processar entrada do usuário, validar dados, consultar sessão/banco, calcular regras de negócio ou decidir qual resposta devolver**, é necessário usar um **controller**.

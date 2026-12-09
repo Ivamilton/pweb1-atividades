@@ -379,3 +379,36 @@ Route::resource('instrutores', InstrutorController::class)
 Ao acessar `/instrutores/create`, a rota que atendeu foi **`instrutores/{instrutor}` (`InstrutorController@show`)**, passando `$instrutor = 'create'`. Como `'create'` não existe no array de instrutores (`1`, `2`, `3`), o `show()` disparou `abort(404)`.
 
 Não devemos deixar as 7 rotas com métodos vazios porque rotas inexistentes ou não suportadas (como cadastrar, editar ou excluir instrutores que estão em um array fixo) **não devem existir no sistema**: se ficassem declaradas, `/instrutores/create` responderia `200 OK` com uma página em branco em vez de `404 Not Found`, além de poluir o `route:list` com rotas falsas.
+
+---
+
+## Tarefa 10: cache e mapa final
+
+### a) O que aconteceu ao gerar e limpar o cache de rotas?
+
+Primeiro rodei `php artisan route:cache` e recebi `Routes cached successfully.`. Depois acrescentei temporariamente `GET /cache-temporario` ao `web.php`: enquanto o cache antigo estava ativo, o acesso retornou **404**. Após `php artisan route:clear`, o mesmo endereço retornou **200** e o texto da rota. Isso mostra que, com cache, o Laravel usa a lista salva e não percebe novas definições até limpar o cache.
+
+Também atribuí temporariamente o nome já usado `planos.index` ao redirecionamento de `/catalogo`. `route:cache` falhou com `Another route has already been assigned name [planos.index]`. Após limpar o cache, o helper usado no menu (`route('planos.index')`) gerou `/catalogo`, pois esse nome duplicado foi registrado primeiro; removi o nome repetido e o menu voltou a apontar para `/planos`. O cache é útil em produção, mas atrapalha o desenvolvimento porque alterações no `web.php` ficam invisíveis até executar `route:clear`.
+
+### b) Mapa final
+
+A saída completa de `php artisan route:list --except-vendor`, com **21 rotas**, está no [README do projeto](README.md#mapa-de-rotas-final) e em `rotas-depois.txt`.
+
+### c) Comparação entre os mapas
+
+O mapa inicial tinha **12 rotas**, das quais **7 eram closures**. O mapa final tem **21 rotas**, das quais **4 continuam como closures**: `/inicio`, `/eco`, `/status` e o fallback. O `git diff --no-index rotas-antes.txt rotas-depois.txt` mostrou as rotas adicionadas e as mudanças de caminho/ação. Entre elas, a simulação saiu de `/simular/{mensalidade}` para `/planos/{indice}/simular/{quantidade?}`; o formulário, antes em `/planos/novo`, agora é servido por `/planos/create`, enquanto `/planos/novo` redireciona para esse endereço. O nome `planos.create` continuou igual, então os links que usam `route('planos.create')` acompanham o novo caminho sem precisar ser reescritos. O nome da simulação passou a ser `planos.simular`.
+
+### d) As 12 perguntas de revisão
+
+1. **O que é uma rota e por que usá-la?** É uma regra que associa um verbo HTTP e um endereço a uma ação, como `GET /planos` para `PlanoController@index`. O Laravel encaminha as requisições pelo `public/index.php`; assim, a URL não precisa corresponder a um arquivo e caminhos não declarados podem retornar 404.
+2. **O que vai em `routes/web.php`? E o `routes/api.php`?** `web.php` declara as rotas do site e usa o middleware `web`, que oferece sessão, cookies e proteção CSRF. Neste projeto Laravel 12, o arquivo de API não foi instalado; quando necessário, `php artisan install:api` instala a estrutura de API, incluindo `routes/api.php`.
+3. **Qual a diferença entre `{nome}` e `{nome?}`?** `{nome}` é obrigatório; `{quantidade?}` pode faltar. O parâmetro correspondente no método também precisa de valor padrão, como `$quantidade = 1`, para que a chamada sem esse segmento seja válida.
+4. **Quando usar `Route::view` ou `Route::redirect`? O que muda entre 301 e 302?** `Route::view` entrega diretamente uma página fixa, como `/sobre`. `Route::redirect` envia o navegador a outro endereço; 301 indica mudança permanente, enquanto 302 indica redirecionamento temporário. Aqui `/catalogo` usa redirecionamento permanente para `/planos`.
+5. **Para que servem `Route::any` e `Route::match`? Por que um POST no curl pode dar 419?** `any` aceita todos os verbos; `match` aceita somente os verbos listados, como GET e POST em `/contato`. Um POST sem sessão e token CSRF válido é bloqueado pelo middleware `web` e pode receber 419.
+6. **Por que nomear rotas e o que faz `route()`?** O nome é um identificador estável para gerar URLs sem fixar o caminho no template. Por exemplo, o menu usa `route('planos.index')`; se o caminho mudar, o helper gera o endereço atual. Nomes repetidos são perigosos porque podem apontar para uma rota inesperada, e o `route:cache` os rejeita.
+7. **Por que usar controllers? Como a rota indica o método?** Controllers mantêm a lógica organizada por assunto e deixam o arquivo de rotas mais enxuto. Uma rota pode indicar `[PlanoController::class, 'index']`; no grupo `Route::controller`, a classe é declarada uma vez e cada rota informa o método.
+8. **Como o parâmetro da URL chega à view?** Em `/planos/{indice}/simular/{quantidade?}`, o Laravel entrega os segmentos ao método `simular` de `PlanoController`. O controller busca o plano, calcula o total e passa `plano`, `indice`, `quantidade` e `total` à view; a view usa esses dados para montar a página.
+9. **O que fazem `@extends`, `@section`, `@yield` e `@include`?** `@extends` escolhe o layout; `@section` preenche uma área que o layout disponibiliza com `@yield`. `@include` insere um fragmento reutilizável, como o menu em `partials.menu`. Assim, páginas compartilham a estrutura sem duplicar o cabeçalho e a navegação.
+10. **O que os grupos economizam?** Eles evitam repetir configurações comuns. `Route::controller` compartilha o controller, `prefix` acrescenta um trecho ao caminho e `name` acrescenta um prefixo aos nomes; por exemplo, o grupo administrativo gera caminhos `/admin/...` e nomes `admin.*`.
+11. **O que cria `Route::resource`? Para que servem `make:controller --resource`, `only` e `except`?** Um resource declara as sete ações convencionais de CRUD; `make:controller --resource` cria um controller com esses métodos. `only` mantém apenas as ações escolhidas e `except` remove as indicadas. Aqui, planos usa `only` e instrutores usa `except` para expor somente as rotas suportadas.
+12. **Para que servem `route:cache` e `route:clear`?** `route:cache` grava a lista de rotas compilada para acelerar a aplicação em produção; `route:clear` remove esse arquivo para o Laravel voltar a ler `web.php`. No desenvolvimento, o cache pode esconder alterações, como demonstrado pelo 404 antes da limpeza e pelo 200 depois.

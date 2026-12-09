@@ -342,3 +342,40 @@ O problema apareceu agora porque, no sábado, a rota `/planos/{indice}` tinha `-
 
 - **Antes do `Route::pattern`:** a rota `planos/{indice}` do resource aceitava qualquer texto (inclusive `'novo'`). Se o `permanentRedirect('/planos/novo', '/planos/create')` ficasse abaixo do resource, o Laravel casava `/planos/novo` primeiro com `planos/{indice}` e tentava executar `PlanoController@show('novo')`, gerando `TypeError`.
 - **Depois do `Route::pattern`:** ao mover o `permanentRedirect` para baixo do resource e testar `/planos/novo`, ele **continuou respondendo `301 Moved Permanently` para `/planos/create`**, pois `'novo'` não casa com a expressão `[0-9]+` de `{indice}`, fazendo o roteador seguir para a rota de redirecionamento abaixo. Ainda assim, manter o redirecionamento acima do resource é uma boa prática de legibilidade e segurança.
+
+---
+
+## Tarefa 09: um segundo `resource`, só de leitura
+
+### a) `php artisan route:list --name=instrutores`.
+
+```text
+  GET|HEAD   instrutores ............................................... instrutores.index › InstrutorController@index
+  GET|HEAD   instrutores/{instrutor} ..................................... instrutores.show › InstrutorController@show
+
+                                                                                                    Showing [2] routes
+```
+
+### b) Aqui você usou `except`; na Tarefa 08, `only`. Reescreva cada um com o outro método. Quando cada um fica mais curto?
+
+- **Tarefa 08 (`planos`) reescrita com `->except(...)`:**
+```php
+Route::resource('planos', PlanoController::class)
+    ->except(['edit', 'update', 'destroy'])
+    ->parameters(['planos' => 'indice']);
+```
+
+- **Tarefa 09 (`instrutores`) reescrita com `->only(...)`:**
+```php
+Route::resource('instrutores', InstrutorController::class)
+    ->only(['index', 'show'])
+    ->parameters(['instrutores' => 'instrutor']);
+```
+
+**Quando cada um fica mais curto:** `->only([...])` fica mais curto quando queremos **poucas rotas** das 7 (como apenas `index` e `show`, 2 nomes em vez de 5 no `except`). Já `->except([...])` fica mais curto quando queremos **a maioria das 7 rotas** e precisamos remover apenas 1, 2 ou 3 delas (como remover `edit`, `update` e `destroy` nos planos).
+
+### c) Acesse `/instrutores/create`: qual rota atendeu? (Veja o `route:list`.) Na Aula 05 (A10), o resource tinha as 7 rotas. Por que não deixar as 7 aqui, com os métodos vazios?
+
+Ao acessar `/instrutores/create`, a rota que atendeu foi **`instrutores/{instrutor}` (`InstrutorController@show`)**, passando `$instrutor = 'create'`. Como `'create'` não existe no array de instrutores (`1`, `2`, `3`), o `show()` disparou `abort(404)`.
+
+Não devemos deixar as 7 rotas com métodos vazios porque rotas inexistentes ou não suportadas (como cadastrar, editar ou excluir instrutores que estão em um array fixo) **não devem existir no sistema**: se ficassem declaradas, `/instrutores/create` responderia `200 OK` com uma página em branco em vez de `404 Not Found`, além de poluir o `route:list` com rotas falsas.

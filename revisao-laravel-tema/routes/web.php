@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\InstrutorController;
 use App\Http\Controllers\PaginaController;
 use App\Http\Controllers\PlanoController;
 use Illuminate\Http\Request;
@@ -57,6 +58,11 @@ Route::permanentRedirect('/planos/novo', '/planos/create');
 Route::resource('planos', PlanoController::class)
     ->only(['index', 'create', 'store', 'show'])
     ->parameters(['planos' => 'indice']);
+
+// Resource somente leitura para instrutores
+Route::resource('instrutores', InstrutorController::class)
+    ->except(['create', 'store', 'edit', 'update', 'destroy'])
+    ->parameters(['instrutores' => 'instrutor']);
 
 // Área administrativa (prefix + name + controller)
 Route::prefix('admin')

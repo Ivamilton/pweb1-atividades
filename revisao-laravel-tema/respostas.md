@@ -150,3 +150,39 @@ Em relação ao sábado, o código de status continua sendo `503 Service Unavail
 ### c) Quando usar `Route::view` e quando é preciso um controller?
 
 Usa-se `Route::view` para **páginas fixas ou simples** que apenas renderizam um template Blade (com ou sem dados estáticos e um código de status HTTP), sem lógica de negócio, cálculos, validação ou consulta a dados dinâmicos. Quando a rota precisa **processar entrada do usuário, validar dados, consultar sessão/banco, calcular regras de negócio ou decidir qual resposta devolver**, é necessário usar um **controller**.
+
+---
+
+## Tarefa 04: uma rota, vários verbos
+
+### a) No navegador: o envio vazio e um envio certo no `/contato`. Pelo terminal: `curl.exe -i -X DELETE` e `curl.exe -i -X POST` no `/contato` (primeira linha de cada).
+
+- **No navegador (envio vazio):** a validação `required|min:10` barra o envio, redireciona de volta para `/contato` e exibe abaixo do campo a mensagem `The mensagem field is required.` (mantendo o valor digitado via `old('mensagem')`).
+- **No navegador (envio certo, ex.: `"Quero saber sobre o plano anual"`):** passa na validação e retorna para `/contato` exibindo a mensagem flash de sucesso `Mensagem recebida!`.
+- **Pelo terminal (`curl.exe -i -X DELETE http://127.0.0.1:8010/contato`):**
+```text
+HTTP/1.1 405 Method Not Allowed
+```
+- **Pelo terminal (`curl.exe -i -X POST http://127.0.0.1:8010/contato`):**
+```text
+HTTP/1.1 419 unknown status
+```
+
+### b) `curl.exe -i "http://127.0.0.1:8000/eco?x=1"` e `curl.exe -i -X PUT http://127.0.0.1:8000/eco`. Se o `any` aceita todos os verbos, por que o `PUT` não chegou à closure?
+
+- **Saída do `GET /eco?x=1`:**
+```text
+HTTP/1.1 200 OK
+Content-Type: application/json
+{"verbo":"GET","dados":{"x":"1"}}
+```
+- **Saída do `PUT /eco`:**
+```text
+HTTP/1.1 419 unknown status
+```
+
+Embora `Route::any` aceite todos os verbos HTTP, todas as rotas declaradas em `routes/web.php` passam pelo grupo de middlewares `web`, que inclui a verificação de token **CSRF** para métodos que alteram estado (`POST`, `PUT`, `PATCH`, `DELETE`). Como o `curl` não enviou sessão nem `_token`, o middleware bloqueou a requisição com status `419` **antes** de ela chegar à closure.
+
+### c) Por que o `DELETE` no `/contato` deu um código e o `POST` pelo `curl` deu outro?
+
+O `/contato` foi definido com `Route::match(['get', 'post'], ...)`, então o verbo `DELETE` **não está na lista de métodos permitidos** pela rota — por isso o roteador do Laravel respondeu `405 Method Not Allowed`. Já o verbo `POST` **está** na lista do `match`, então a rota aceita o método, mas a requisição é barrada logo em seguida pelo middleware de CSRF porque o `curl` não enviou o token `@csrf`, resultando em `419`.

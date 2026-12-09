@@ -2,6 +2,7 @@
 
 use App\Domain\Academia\PlanoTrimestral;
 use App\Http\Controllers\PlanoController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // T03 — Sobre com Route::view recebendo dados
@@ -35,6 +36,21 @@ Route::view('/manutencao', 'manutencao', [], 503)->name('manutencao');
 
 // T03 — Redirecionamento permanente (301) de endereço antigo para a lista
 Route::permanentRedirect('/catalogo', '/planos');
+
+// T04 — Contato com Route::match(['get', 'post'])
+Route::match(['get', 'post'], '/contato', function (Request $request) {
+    if ($request->isMethod('post')) {
+        $request->validate(['mensagem' => 'required|min:10']);
+        return back()->with('sucesso', 'Mensagem recebida!');
+    }
+
+    return view('contato');
+})->name('contato');
+
+// T04 — Rota /eco com Route::any
+Route::any('/eco', function (Request $request) {
+    return ['verbo' => $request->method(), 'dados' => $request->all()];
+});
 
 // R03 — Redirecionamento /inicio -> / (302)
 Route::get('/inicio', function () {

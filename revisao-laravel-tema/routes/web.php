@@ -40,21 +40,23 @@ Route::any('/eco', function (Request $request) {
     return ['verbo' => $request->method(), 'dados' => $request->all()];
 });
 
-// Grupo de rotas do PlanoController (controller + prefix + name)
+// Grupo de rotas extras do PlanoController (json e simular)
 Route::controller(PlanoController::class)
     ->prefix('planos')
     ->name('planos.')
     ->group(function () {
-        Route::get('/', 'index')->name('index');
         Route::get('/json', 'json')->name('json');
-        Route::get('/novo', 'create')->name('create');
-        Route::post('/', 'store')->name('store');
-        Route::get('/{indice}', 'show')->whereNumber('indice')->name('show');
         Route::get('/{indice}/simular/{quantidade?}', 'simular')
             ->whereNumber('indice')
             ->where('quantidade', '[0-9]+(\.[0-9]+)?')
             ->name('simular');
     });
+
+Route::permanentRedirect('/planos/novo', '/planos/create');
+
+Route::resource('planos', PlanoController::class)
+    ->only(['index', 'create', 'store', 'show'])
+    ->parameters(['planos' => 'indice']);
 
 // Área administrativa (prefix + name + controller)
 Route::prefix('admin')

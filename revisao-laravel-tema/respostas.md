@@ -301,3 +301,44 @@ O arquivo `routes/web.php` tinha **82 linhas** antes da refatoração e passou a
 
 - **O que mudou:** o Laravel concatenou o prefixo diretamente com o nome de cada rota sem o ponto separador, gerando `adminpainel`, `adminajuda` e `adminlimpar` em vez de `admin.painel`, `admin.ajuda` e `admin.limpar`.
 - **O que quebrou no menu:** ao acessar o site (`/`), o menu chamou `route('admin.painel')`, que não existia mais, lançando o erro `500 Internal Server Error` (`Symfony\Component\Routing\Exception\RouteNotFoundException: Route [admin.painel] not defined.`). Após o teste, o ponto em `name('admin.')` foi devolvido.
+
+---
+
+## Tarefa 08: do grupo ao `resource`
+
+### a) `php artisan route:list --name=planos`. Sem o `->parameters`, qual seria o nome do parâmetro? Teste e diga.
+
+```text
+  GET|HEAD   planos ............................................................. planos.index › PlanoController@index
+  POST       planos ............................................................. planos.store › PlanoController@store
+  GET|HEAD   planos/create .................................................... planos.create › PlanoController@create
+  GET|HEAD   planos/json .......................................................... planos.json › PlanoController@json
+  GET|HEAD   planos/{indice} ...................................................... planos.show › PlanoController@show
+  GET|HEAD   planos/{indice}/simular/{quantidade?} .......................... planos.simular › PlanoController@simular
+
+                                                                                                    Showing [6] routes
+```
+
+Sem o `->parameters(['planos' => 'indice'])`, o Laravel usa o singular do nome do recurso e cria a rota de detalhe como **`planos/{plano}`** (parâmetro `{plano}` em vez de `{indice}`).
+
+### b) O link "Cadastrar" do menu continuou funcionando, mesmo com o endereço novo. Por quê? E o `curl.exe -I` de `/planos/novo`?
+
+O link "Cadastrar" do menu usa `{{ route('planos.create') }}`, ou seja, ele gera a URL pelo **nome da rota** (`planos.create`), não pelo caminho fixo `/planos/novo`. Como o `Route::resource` manteve o nome `planos.create`, o link passou a apontar automaticamente para `/planos/create` sem alterar o menu.
+
+Saída de `curl.exe -I http://127.0.0.1:8010/planos/novo`:
+```text
+HTTP/1.1 301 Moved Permanently
+Location: /planos/create
+```
+
+### c) O que apareceu em `/planos/abc` antes e depois do `Route::pattern`? Por que o problema apareceu agora, e não no sábado?
+
+- **Antes do `Route::pattern('indice', '[0-9]+')`:** retornou `500 Internal Server Error` com `TypeError: App\Http\Controllers\PlanoController::show(): Argument #1 ($indice) must be of type int, string given`.
+- **Depois do `Route::pattern('indice', '[0-9]+')`:** retornou `404 Not Found` (pela rota de fallback).
+
+O problema apareceu agora porque, no sábado, a rota `/planos/{indice}` tinha `->whereNumber('indice')` na própria declaração. Ao trocar pela rota gerada por `Route::resource`, ela veio sem restrição numérica, aceitando `'abc'` e tentando passar uma string para `show(int $indice)`. Com `Route::pattern('indice', '[0-9]+')` no `AppServiceProvider`, todo parâmetro `{indice}` voltou a aceitar apenas dígitos.
+
+### d) Antes do `Route::pattern`, por que o redirecionamento de `/planos/novo` precisava ficar acima do resource? E depois do `Route::pattern`, ainda precisa? Teste mudando a linha de lugar.
+
+- **Antes do `Route::pattern`:** a rota `planos/{indice}` do resource aceitava qualquer texto (inclusive `'novo'`). Se o `permanentRedirect('/planos/novo', '/planos/create')` ficasse abaixo do resource, o Laravel casava `/planos/novo` primeiro com `planos/{indice}` e tentava executar `PlanoController@show('novo')`, gerando `TypeError`.
+- **Depois do `Route::pattern`:** ao mover o `permanentRedirect` para baixo do resource e testar `/planos/novo`, ele **continuou respondendo `301 Moved Permanently` para `/planos/create`**, pois `'novo'` não casa com a expressão `[0-9]+` de `{indice}`, fazendo o roteador seguir para a rota de redirecionamento abaixo. Ainda assim, manter o redirecionamento acima do resource é uma boa prática de legibilidade e segurança.

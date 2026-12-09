@@ -217,3 +217,54 @@ Too few arguments to function App\Http\Controllers\PlanoController::simular(), 2
 ```
 
 **Explicação:** como `{quantidade?}` é opcional na rota, a URL `/planos/0/simular` combina com a rota, mas o Laravel só consegue passar 2 argumentos para o método (`$request` e `$indice`). Sem o valor padrão `= 1`, o PHP exige 3 argumentos obrigatórios e lança `ArgumentCountError`. Após o teste, o valor padrão `= 1` foi devolvido.
+
+---
+
+## Tarefa 06: agrupando as rotas
+
+### a) A saída do `git diff --no-index`. Quais linhas mudaram e por quê?
+
+```diff
+diff --git a/rotas-t05.txt b/rotas-t06.txt
+index 6c3a4b2..e24df1c 100644
+--- a/rotas-t05.txt
++++ b/rotas-t06.txt
+@@ -1,9 +1,9 @@
+ 
+-  GET|HEAD   / ............................................................................ inicio › routes/web.php:51
++  GET|HEAD   / ...................................................................... inicio › PaginaController@inicio
+   ANY        catalogo ........................................................ Illuminate\Routing › RedirectController
+-  GET|POST|HEAD contato .................................................................. contato › routes/web.php:31
+-  ANY        eco ................................................................................... routes/web.php:41
+-  GET|HEAD   inicio .............................................................. inicio.redirect › routes/web.php:46
++  GET|POST|HEAD contato ........................................................... contato › PaginaController@contato
++  ANY        eco ................................................................................... routes/web.php:38
++  GET|HEAD   inicio .............................................................. inicio.redirect › routes/web.php:24
+   GET|HEAD   manutencao ................................................................................... manutencao
+   GET|HEAD   planos ............................................................. planos.index › PlanoController@index
+   POST       planos ............................................................. planos.store › PlanoController@store
+@@ -12,8 +12,8 @@
+   GET|HEAD   planos/{indice} ...................................................... planos.show › PlanoController@show
+   GET|HEAD   planos/{indice}/simular/{quantidade?} .......................... planos.simular › PlanoController@simular
+   GET|HEAD   sobre ............................................................................................. sobre
+-  GET|HEAD   status ....................................................................... status › routes/web.php:15
+-  GET|HEAD   {fallbackPlaceholder} ................................................................. routes/web.php:80
++  GET|HEAD   status ....................................................................... status › routes/web.php:29
++  GET|HEAD   {fallbackPlaceholder} ................................................................. routes/web.php:59
+ 
+                                                                                                    Showing [15] routes
+```
+
+- **Nenhuma rota de `PlanoController` mudou**: o grupo com `controller`, `prefix('planos')` e `name('planos.')` gerou exatamente os mesmos verbos, caminhos, nomes e ações.
+- **Mudaram apenas:**
+  1. `/` e `/contato`, porque saíram de closures (`routes/web.php:51` e `routes/web.php:31`) e passaram para `PaginaController@inicio` e `PaginaController@contato`.
+  2. `eco`, `inicio`, `status` e `{fallbackPlaceholder}`, apenas porque o número da linha onde cada closure está declarada mudou com a redução do arquivo.
+
+### b) O que deixou de se repetir no `web.php`? Quantas linhas ele tinha antes e quantas tem agora?
+
+Deixaram de se repetir:
+- A referência ao controller `[PaginaController::class, ...]` nas rotas `/` e `/contato` e `[PlanoController::class, ...]` nas 6 rotas de planos.
+- O prefixo de URL `/planos` em todas as 6 rotas do `PlanoController`.
+- O prefixo de nome `planos.` em cada `->name(...)` do grupo de planos.
+
+O arquivo `routes/web.php` tinha **82 linhas** antes da refatoração e passou a ter **61 linhas** agora.

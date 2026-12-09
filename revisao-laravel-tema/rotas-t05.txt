@@ -1,0 +1,19 @@
+﻿
+  GET|HEAD   / ............................................................................ inicio › routes/web.php:51
+  ANY        catalogo ........................................................ Illuminate\Routing › RedirectController
+  GET|POST|HEAD contato .................................................................. contato › routes/web.php:31
+  ANY        eco ................................................................................... routes/web.php:41
+  GET|HEAD   inicio .............................................................. inicio.redirect › routes/web.php:46
+  GET|HEAD   manutencao ................................................................................... manutencao
+  GET|HEAD   planos ............................................................. planos.index › PlanoController@index
+  POST       planos ............................................................. planos.store › PlanoController@store
+  GET|HEAD   planos/json .......................................................... planos.json › PlanoController@json
+  GET|HEAD   planos/novo ...................................................... planos.create › PlanoController@create
+  GET|HEAD   planos/{indice} ...................................................... planos.show › PlanoController@show
+  GET|HEAD   planos/{indice}/simular/{quantidade?} .......................... planos.simular › PlanoController@simular
+  GET|HEAD   sobre ............................................................................................. sobre
+  GET|HEAD   status ....................................................................... status › routes/web.php:15
+  GET|HEAD   {fallbackPlaceholder} ................................................................. routes/web.php:80
+
+                                                                                                   Showing [15] routes
+
